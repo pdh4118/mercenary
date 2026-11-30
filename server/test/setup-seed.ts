@@ -20,3 +20,6 @@ TUNE.ENEMY_CAV_RAM_FRAC = 0;
 
 // 쓰러진 용병이 금화를 내야 부활하는 규칙(TUNE.REVIVE_PAY)은 시험에서 끈다: 기존 시험은 용병이 시간이 지나면 저절로 부활한다고 가정한다. 금화 부활 시험은 직접 켠다.
 TUNE.REVIVE_PAY = 0;
+
+// 적 기본 피해 배율(TUNE.ENEMY_DMG_BASE 0.85)은 시험에서 1로 둔다: 기존 시험은 적의 피해가 병종 기본 피해 그대로라고 가정한다. 이 배율 시험은 직접 켠다.
+TUNE.ENEMY_DMG_BASE = 1;

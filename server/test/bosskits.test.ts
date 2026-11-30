@@ -121,6 +121,7 @@ test("창병 장군 창 던지기: 가장 먼 주인공에게 관통하는 창�
 test("창병 장군 분신: 달려와 멈춘 뒤 창을 여러 번 찌르고(찌르기 효과 이벤트) 사라진다", () => {
   const { g, b, ids } = setup(2, BSK_CLONE);
   const p = hero(g, ids[0]!);
+  p.maxHp = p.hp = 1e6; // 장군 피해가 커져 한 방에 죽지 않게
   place(p, b.x, b.y + 300);
   run(g, 0.1);
   assert.equal(b.bk.cur?.id, BSK_CLONE);
@@ -303,6 +304,7 @@ test("기마궁수 실명 화살: 맞은 주인공은 시야가 좁아지는 실
   const { g, b, ids } = setup(7, BSK_BLINDARROW);
   b.hp = b.maxHp * 0.4; // 체력 50% 이하에서 쓰는 스킬
   const p = hero(g, ids[0]!);
+  p.maxHp = p.hp = 1e6; // 장군 피해가 커져 한 방에 죽지 않게
   place(b, 0, 0);
   place(p, 0, 500);
   const m = g.addMerc(ids[0]!, ARCHER, 600, 600);

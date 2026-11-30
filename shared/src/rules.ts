@@ -24,17 +24,18 @@ export const TUNE = {
   VENOM_CHANCE_PER_STAGE: 0.08, // 스테이지마다 늘어나는 독 궁병 비율(2스테이지부터)
   VENOM_CHANCE_MAX: 0.4, // 독 궁병 비율 상한
   VENOM_POISON: 0.8, // 독 화살의 독 피해(화살 피해 대비, 4초에 걸쳐)
-  STAGE_ENEMY_DMG_GROWTH: 0.18, // 적 피해 +18%
+  ENEMY_DMG_BASE: 0.85, // 적 기본 피해 배율(초반을 조금 낮추고 아래 성장을 크게 올렸다)
+  STAGE_ENEMY_DMG_GROWTH: 0.35, // 스테이지가 오를 때마다 적 피해 +35%
   STAGE_SPAWN_GROWTH: 0.18, // 일반 적 생성량 +18%
   ENEMY_TIME_HP_GROWTH: 0.16, // 스테이지 시작 후 60초마다 적 체력 +16%
   ENEMY_TIME_DMG_GROWTH: 0.07, // 60초마다 적 피해 +7%
   ENEMY_LEVEL_HP_GROWTH: 0.09, // 접속자 평균 레벨이 1 오를 때마다 적 체력 +6%
-  ENEMY_LEVEL_DMG_GROWTH: 0.045, // 적 피해 +3%
+  ENEMY_LEVEL_DMG_GROWTH: 0.12, // 주인공 평균 레벨이 1 오를 때마다 적 피해 +12%
   STAGE_CLEAR_GOLD: 40, // 클리어 보상 금화 = 이 값 x 스테이지 (모든 플레이어에게)
   STAGE_CLEAR_XP: 30, // 클리어 보상 경험치 = 이 값 + 15 x 스테이지
-  BOSS_HP_BASE: 10, // 보스 체력 = 병종 체력 x (기본 + 스테이지 x 증가)
-  BOSS_HP_PER_STAGE: 5,
-  BOSS_DMG_MULT: 2,
+  BOSS_HP_BASE: 15, // 보스 체력 = 병종 체력 x (기본 + 스테이지 x 증가)
+  BOSS_HP_PER_STAGE: 7.5,
+  BOSS_DMG_MULT: 3,
   BOSS_LATE_FROM: 3, // 이 스테이지 다음부터 장군이 한 단계마다 더 세진다(주인공 체력이 레벨마다 늘어난 만큼 후반 장군도 조금씩 강해진다)
   BOSS_LATE_HP_GROWTH: 0.10, // 후반 단계마다 장군 체력 +10%
   BOSS_LATE_DMG_GROWTH: 0.11, // 후반 단계마다 장군 피해 +11%

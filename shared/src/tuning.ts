@@ -60,6 +60,7 @@ const SCALARS: Record<string, [string, string, number?, number?, number?]> = {
   VENOM_CHANCE_PER_STAGE: ["스테이지당 늘어나는 독 궁병 비율", G.stage, 0, 1, 0.01],
   VENOM_CHANCE_MAX: ["독 궁병 비율 상한", G.stage, 0, 1, 0.05],
   VENOM_POISON: ["독 궁병 화살의 독 피해(화살 피해 대비)", G.stage, 0, 5, 0.05],
+  ENEMY_DMG_BASE: ["적 기본 피해 배율(스테이지 성장 앞에 곱함)", G.stage, 0.1, 3, 0.05],
   STAGE_ENEMY_DMG_GROWTH: ["스테이지당 적 피해 증가", G.stage, 0, 2, 0.01],
   STAGE_SPAWN_GROWTH: ["스테이지당 적 물량 증가", G.stage, 0, 2, 0.01],
   ENEMY_TIME_HP_GROWTH: ["60초마다 적 체력 증가", G.stage, 0, 2, 0.01],

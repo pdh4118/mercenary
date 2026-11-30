@@ -77,6 +77,7 @@ import {
   EVT_BACKSTAB,
   EVT_KNOCK,
   EVT_DMG_ALLY,
+  EVT_BOSS_HIT,
   EVT_DMG_ENEMY,
   EVT_DMG_ENEMY_CRIT,
   EVT_DMG_SHIELD,
@@ -1740,7 +1741,7 @@ export class Game {
       maxHp: st.hp * hpMult,
       shield: st.shield * hpMult,
       shieldMax: st.shield * hpMult,
-      dmgMult: (1 + TUNE.STAGE_ENEMY_DMG_GROWTH * (this.stage - 1) + TUNE.ENEMY_TIME_DMG_GROWTH * minutes + TUNE.ENEMY_LEVEL_DMG_GROWTH * lv) * (extra.boss ? TUNE.BOSS_DMG_MULT * (1 + TUNE.BOSS_LATE_DMG_GROWTH * Math.max(0, this.stage - TUNE.BOSS_LATE_FROM)) : 1),
+      dmgMult: TUNE.ENEMY_DMG_BASE * (1 + TUNE.STAGE_ENEMY_DMG_GROWTH * (this.stage - 1) + TUNE.ENEMY_TIME_DMG_GROWTH * minutes + TUNE.ENEMY_LEVEL_DMG_GROWTH * lv) * (extra.boss ? TUNE.BOSS_DMG_MULT * (1 + TUNE.BOSS_LATE_DMG_GROWTH * Math.max(0, this.stage - TUNE.BOSS_LATE_FROM)) : 1),
       flankT: 0, evadeT: 0,
       atkT: 0, atkAng: 0, face: Math.atan2(-y, -x), cd: 0, regenT: 0, momentum: 0, chargeSnap: 0, // 처음에는 중앙(플레이어가 있는 쪽)을 본다
       boss: false, army: false, squad: 0, slotF: 0, slotL: 0,
@@ -4560,6 +4561,7 @@ export class Game {
             }
           }
           this.pushDamage(h.dot && h.srcType === -1 ? EVT_DMG_POISON_ALLY : EVT_DMG_ALLY, -p.id, p.x, p.y, taken, p.id); // 주인공은 음수 번호(용병 번호와 겹치지 않게)
+          if (!h.dot && taken > 0 && (h.src as Enemy | undefined)?.boss) this.pushEvent(EVT_BOSS_HIT, p.x, p.y, h.fromAngle + Math.PI, Math.min(9999, Math.round(taken)), p.id); // 보스 기본 공격에 맞음
           this.thorns(s, h);
           if (p.hp <= 0) {
             p.hp = 0;
@@ -4638,6 +4640,7 @@ export class Game {
             }
           }
           this.pushDamage(h.dot && h.srcType === -1 ? EVT_DMG_POISON_ALLY : EVT_DMG_ALLY, m.id, m.x, m.y, taken, m.owner); // 독 틱(dot, 병종 없음)은 보라색 숫자
+          if (!h.dot && taken > 0 && (h.src as Enemy | undefined)?.boss) this.pushEvent(EVT_BOSS_HIT, m.x, m.y, h.fromAngle + Math.PI, Math.min(9999, Math.round(taken)), m.owner); // 보스 기본 공격에 맞음
           this.thorns(this.slots.get(m.owner), h, m);
           const thorn = m.type === SHIELD && skillOn(SHIELD, m.tier, 1) ? r.shield * SK.thorns : 0; // 가시 방패: 막은 피해 일부를 되돌린다
           if (thorn > 0 && this.time - (m.thornFxT ?? -9) >= 0.6) {

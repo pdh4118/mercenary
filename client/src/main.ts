@@ -71,6 +71,7 @@ import {
   ST_BIT_BLIND,
   EVT_REFLECT,
   EVT_COUNTER,
+  EVT_BOSS_HIT,
   EVT_DMG_POISON,
   EVT_DMG_POISON_ALLY,
   EVT_SHIELD_BREAK,
@@ -244,6 +245,17 @@ async function main() {
   const app = new Application();
   await app.init({ resizeTo: window, background: 0x14161c, antialias: true, resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true }); // 고해상도 화면에서도 선명하게(최대 2배)
   document.body.appendChild(app.canvas);
+  // 장군에게 맞았을 때 화면 가장자리가 붉게 번쩍이는 덮개(클릭은 통과)
+  const hurtFlash = document.createElement("div");
+  hurtFlash.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;box-shadow:inset 0 0 120px 40px rgba(255,20,20,.85);background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(120,0,0,.35) 100%)";
+  document.body.appendChild(hurtFlash);
+  const bossHurtFlash = (strength: number): void => {
+    hurtFlash.style.transition = "none";
+    hurtFlash.style.opacity = String(Math.min(1, 0.55 + strength * 0.45));
+    void hurtFlash.offsetWidth;
+    hurtFlash.style.transition = "opacity 0.45s ease-out";
+    hurtFlash.style.opacity = "0";
+  };
   await warmAssets((done, total) => {
     const el = document.getElementById("loadingMsg");
     if (el) el.textContent = `그림을 불러오는 중... ${Math.round((100 * done) / total)}%`;
@@ -1816,6 +1828,38 @@ async function main() {
             bulletLayer.addChild(ring);
             hitFx.push({ node: ring, age: 0, grow: 2.2, life: 0.45 });
             if (owner === myId) spawnFloat(`${counter ? "카운터!" : "반사"} ${numFmt(val)}`, x, y - 16, { fill: counter ? 0xff7a3a : 0xffa23a, fontSize: counter ? 24 : 20, fontWeight: "900", stroke: { color: 0x3a1000, width: 5 } }, counter ? 1.4 : 1.2, 0.5);
+          }
+          else if (kind === EVT_BOSS_HIT) {
+            // 장군의 기본 공격에 맞음: 큰 충격 고리·붉은 별 모양 파편·묵직한 소리. 내 주인공이면 화면이 크게 흔들리고 붉게 번쩍이며, 내 용병이면 작게 표현한다.
+            const mine = owner === myId;
+            const me = latest.players.find((q) => q.id === myId);
+            const hero = mine && me !== undefined && Math.hypot(me.x - x, me.y - y) < 40;
+            const big = hero ? 1 : 0.65;
+            audio.play(hero ? "crit_hit" : "melee_hit", { x, y });
+            const fx = new Graphics();
+            const spikes = 10;
+            for (let k = 0; k < spikes; k++) {
+              const a = ang + (k / spikes) * Math.PI * 2;
+              const r1 = (k % 2 ? 26 : 44) * big;
+              fx.moveTo(Math.cos(a - 0.12) * 8, Math.sin(a - 0.12) * 8).lineTo(Math.cos(a) * r1, Math.sin(a) * r1).lineTo(Math.cos(a + 0.12) * 8, Math.sin(a + 0.12) * 8).closePath();
+            }
+            fx.fill({ color: 0xff3a2a, alpha: 0.9 });
+            fx.circle(0, 0, 14 * big).fill({ color: 0xfff0d0, alpha: 0.85 });
+            fx.position.set(x, y);
+            bulletLayer.addChild(fx);
+            hitFx.push({ node: fx, age: 0, grow: 1.3, life: 0.32 });
+            const ring = new Graphics().circle(0, 0, 18 * big).stroke({ width: 6 * big, color: 0xff2a1a, alpha: 0.95 });
+            ring.position.set(x, y);
+            bulletLayer.addChild(ring);
+            hitFx.push({ node: ring, age: 0, grow: 3.2, life: 0.5 });
+            if (mine) {
+              spawnFloat(`-${numFmt(val)}`, x, y - 6, { fill: 0xff3a3a, fontSize: hero ? 34 : 22, fontWeight: "900", stroke: { color: 0x2a0000, width: 6 } }, hero ? 1.3 : 1, 0.7);
+              if (hero) {
+                shake(11, 0.3);
+                bossHurtFlash(Math.min(1, val / 150));
+                if (feelOn) hitStopT = Math.max(hitStopT, 0.06);
+              } else shake(3.5, 0.15);
+            }
           }
           else if (kind === EVT_DODGE) audio.play("dodge", { x, y });
           else if (kind === EVT_REVIVE) audio.play("revive_done", { x, y });
