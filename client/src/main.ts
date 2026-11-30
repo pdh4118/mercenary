@@ -247,13 +247,14 @@ async function main() {
   document.body.appendChild(app.canvas);
   // 장군에게 맞았을 때 화면 가장자리가 붉게 번쩍이는 덮개(클릭은 통과)
   const hurtFlash = document.createElement("div");
-  hurtFlash.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;box-shadow:inset 0 0 120px 40px rgba(255,20,20,.85);background:radial-gradient(ellipse at center,rgba(255,0,0,0) 40%,rgba(120,0,0,.35) 100%)";
+  hurtFlash.style.cssText = "position:fixed;inset:0;pointer-events:none;opacity:0;z-index:5;background:radial-gradient(ellipse at center,rgba(255,0,0,0) 45%,rgba(255,20,20,.35) 75%,rgba(200,0,0,.8) 100%)";
+  hurtFlash.id = "hurtFlash";
   document.body.appendChild(hurtFlash);
   const bossHurtFlash = (strength: number): void => {
     hurtFlash.style.transition = "none";
-    hurtFlash.style.opacity = String(Math.min(1, 0.55 + strength * 0.45));
+    hurtFlash.style.opacity = String(Math.min(1, 0.7 + strength * 0.3));
     void hurtFlash.offsetWidth;
-    hurtFlash.style.transition = "opacity 0.45s ease-out";
+    hurtFlash.style.transition = "opacity 0.5s ease-out 0.12s";
     hurtFlash.style.opacity = "0";
   };
   await warmAssets((done, total) => {
